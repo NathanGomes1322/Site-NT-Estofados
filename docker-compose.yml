@@ -1,0 +1,31 @@
+services:
+  nt-estofados:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3010:3000"
+    environment:
+      PORT: "3000"
+      HOST: "0.0.0.0"
+      TRUST_PROXY: "true"
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Defina ADMIN_PASSWORD no .env}
+      SESSION_SECRET: ${SESSION_SECRET:?Defina SESSION_SECRET no .env}
+      COOKIE_SECURE: "true"
+      WHATSAPP_NUMBER: ${WHATSAPP_NUMBER:-}
+      SITE_URL: ${SITE_URL:-}
+      DATA_DIR: /app/data
+    volumes:
+      - nt_data:/app/data
+    cap_drop: [ALL]
+    mem_limit: 512m
+    pids_limit: 100
+    read_only: true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  nt_data:
